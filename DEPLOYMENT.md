@@ -164,12 +164,10 @@ These are not built yet but you'd want them eventually:
 
 | Feature | Why it matters |
 | --- | --- |
-| Email verification | Confirm users own their email |
-| Password reset | Users forget passwords |
+| Deliver email verification / password reset | Not built (password reset token flow planned) |
 | OAuth (Google/Apple login) | Easier sign-up |
-| Push/email notifications | Remind players before games |
-| Mobile app (PWA) | Better on phones |
-| Moderation/reporting | Safety for public games |
+| Push/email notifications | In-app notifications planned; email/push need provider keys |
+| Moderation/reporting | Safety for public games (planned) |
 | Payments | Paid leagues or court fees |
 | Multi-city support | Expand beyond Pensacola |
 | Admin dashboard | Manage users and games |

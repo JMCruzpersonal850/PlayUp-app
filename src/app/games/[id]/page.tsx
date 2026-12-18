@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, MapPin, Users } from "lucide-react";
+import { CancelGameButton } from "@/components/cancel-game-button";
 import { JoinGameButton } from "@/components/join-game-button";
 import { PageShell } from "@/components/ui";
 import { getSessionUser } from "@/lib/auth";
 import { getGameById, getOpenSpots } from "@/lib/games";
-import { formatGameDate, formatRelativeDate, sportEmoji } from "@/lib/utils";
+import { formatGameDate, formatRelativeDate } from "@/lib/time";
+import { sportEmoji } from "@/lib/utils";
 
 type GameDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -140,6 +142,11 @@ export default async function GameDetailPage({ params }: GameDetailPageProps) {
                   Sign in to join
                 </Link>
               )}
+              {isHost ? (
+                <div className="mt-4">
+                  <CancelGameButton gameId={game.id} />
+                </div>
+              ) : null}
             </div>
           </div>
         </aside>

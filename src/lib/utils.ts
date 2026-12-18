@@ -1,18 +1,25 @@
-import { format, formatDistanceToNow, isPast } from "date-fns";
-
 export function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-export function formatGameDate(date: string | Date) {
-  const value = typeof date === "string" ? new Date(date) : date;
-  return format(value, "EEE, MMM d · h:mm a");
-}
-
-export function formatRelativeDate(date: string | Date) {
-  const value = typeof date === "string" ? new Date(date) : date;
-  if (isPast(value)) return "Started";
-  return `in ${formatDistanceToNow(value)}`;
+/** Only allow same-origin paths for post-login redirects. */
+export function safeNextPath(
+  value: string | null | undefined,
+  fallback = "/dashboard",
+) {
+  if (!value) return fallback;
+  const trimmed = value.trim();
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.includes("\\") ||
+    trimmed.startsWith("/api/") ||
+    trimmed.startsWith("/login") ||
+    trimmed.startsWith("/register")
+  ) {
+    return fallback;
+  }
+  return trimmed;
 }
 
 export function sportEmoji(sport: string) {

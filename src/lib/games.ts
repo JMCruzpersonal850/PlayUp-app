@@ -23,6 +23,7 @@ export async function getGames(filters?: {
   q?: string;
 }) {
   const where: {
+    dateTime?: { gte: Date };
     sport?: string;
     location?: { contains: string };
     OR?: Array<{
@@ -30,7 +31,7 @@ export async function getGames(filters?: {
       description?: { contains: string };
       location?: { contains: string };
     }>;
-  } = {};
+  } = { dateTime: { gte: new Date() } };
 
   if (filters?.sport) {
     where.sport = filters.sport;

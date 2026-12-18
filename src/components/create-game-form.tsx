@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { ParkPicker, type SelectedPark } from "@/components/park-picker";
 import { SKILL_LEVELS, SPORTS, type SkillLevel, type Sport } from "@/lib/constants";
+import { defaultPensacolaDateTime } from "@/lib/time";
 import type { PensacolaPark } from "@/lib/parks";
 import {
   ErrorMessage,
@@ -13,13 +14,6 @@ import {
   TextArea,
   TextInput,
 } from "@/components/ui";
-
-function defaultDateTime() {
-  const date = new Date();
-  date.setDate(date.getDate() + 2);
-  date.setHours(18, 0, 0, 0);
-  return date.toISOString().slice(0, 16);
-}
 
 type CreateGameFormProps = {
   parks: PensacolaPark[];
@@ -41,7 +35,7 @@ export function CreateGameForm({ parks }: CreateGameFormProps) {
     title: "",
     description: "",
     sport: SPORTS[0],
-    dateTime: defaultDateTime(),
+    dateTime: defaultPensacolaDateTime(),
     maxPlayers: 10,
     skillLevel: SKILL_LEVELS[0],
   });
@@ -57,31 +51,39 @@ export function CreateGameForm({ parks }: CreateGameFormProps) {
     setLoading(true);
     setError("");
 
-    const response = await fetch("/api/games", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...form,
-        location: selectedPark.location,
-        address: selectedPark.address,
-        parkId: selectedPark.parkId,
-        parkName: selectedPark.parkName,
-        placeId: selectedPark.placeId,
-        latitude: selectedPark.latitude,
-        longitude: selectedPark.longitude,
-      }),
-    });
+    try {
+      const response = await fetch("/api/games", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          location: selectedPark.location,
+          address: selectedPark.address,
+          parkId: selectedPark.parkId,
+          parkName: selectedPark.parkName,
+          placeId: selectedPark.placeId,
+          latitude: selectedPark.latitude,
+          longitude: selectedPark.longitude,
+        }),
+      });
 
-    const data = await response.json();
-    setLoading(false);
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        game?: { id: string };
+      };
+      setLoading(false);
 
-    if (!response.ok) {
-      setError(data.error ?? "Unable to create game");
-      return;
+      if (!response.ok || !data.game) {
+        setError(data.error ?? "Unable to create game");
+        return;
+      }
+
+      router.push(`/games/${data.game.id}`);
+      router.refresh();
+    } catch {
+      setError("Unable to create game. Check your connection and try again.");
+      setLoading(false);
     }
-
-    router.push(`/games/${data.game.id}`);
-    router.refresh();
   }
 
   return (
@@ -159,7 +161,7 @@ export function CreateGameForm({ parks }: CreateGameFormProps) {
         </div>
 
         <div>
-          <FieldLabel htmlFor="dateTime">Date and time</FieldLabel>
+          <FieldLabel htmlFor="dateTime">Date and time (Central Time)</FieldLabel>
           <TextInput
             id="dateTime"
             type="datetime-local"

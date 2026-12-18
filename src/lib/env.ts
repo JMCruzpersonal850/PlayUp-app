@@ -1,3 +1,9 @@
+import {
+  getConfiguredMapId,
+  getGooglePlacesKey,
+  hasGoogleMapsClientKey,
+} from "./google-config";
+
 type EnvConfig = {
   databaseUrl: string;
   jwtSecret: string;
@@ -17,9 +23,8 @@ function readEnv(): EnvConfig {
   return {
     databaseUrl,
     jwtSecret,
-    googleMapsApiKey:
-      process.env.GOOGLE_MAPS_API_KEY ?? process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
-    googleMapsMapId: process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID,
+    googleMapsApiKey: getGooglePlacesKey(),
+    googleMapsMapId: getConfiguredMapId(),
     tursoAuthToken: process.env.TURSO_AUTH_TOKEN,
     isProduction,
   };
@@ -59,10 +64,9 @@ export function getDatabaseKind(url = readEnv().databaseUrl) {
 }
 
 export function getPublicConfig() {
-  const env = readEnv();
   return {
-    hasGoogleMapsApiKey: Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY),
-    hasGooglePlacesApiKey: Boolean(process.env.GOOGLE_MAPS_API_KEY),
-    googleMapsMapId: env.googleMapsMapId ?? "DEMO_MAP_ID",
+    hasGoogleMapsApiKey: hasGoogleMapsClientKey(),
+    hasGooglePlacesApiKey: Boolean(getGooglePlacesKey()),
+    googleMapsMapId: getConfiguredMapId() ?? "DEMO_MAP_ID",
   };
 }

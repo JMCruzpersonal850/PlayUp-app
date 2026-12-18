@@ -86,7 +86,7 @@ export function Footer() {
           </Link>
           <span className="inline-flex items-center gap-1">
             <MapPin className="h-4 w-4" />
-            Your city
+            Pensacola, FL
           </span>
           <span className="inline-flex items-center gap-1">
             <CalendarDays className="h-4 w-4" />

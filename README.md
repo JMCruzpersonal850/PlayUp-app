@@ -14,6 +14,10 @@ PlayUp is a full-stack web app for organizing community sports. Players can brow
 - **User accounts** with registration, login, and profile management
 - **Dashboard** showing games you host and games you have joined
 - **Demo seed data** for quick local exploration
+- **Cancel hosted games**, with confirmation, from the game page
+- **Upcoming-only discovery** with Pensacola (Central) time on every screen
+
+See [docs/DEVELOPMENT_CHECKLIST.md](./docs/DEVELOPMENT_CHECKLIST.md) for the full product build checklist and current status.
 
 ## Tech stack
 
@@ -55,14 +59,14 @@ After seeding, you can sign in with:
 
 ## Environment variables
 
-Create a `.env` file (one is created automatically by Prisma):
+Create `.env` from `.env.example`:
 
 ```env
 DATABASE_URL="file:./dev.db"
-JWT_SECRET="replace-with-a-long-random-secret"
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="your-google-maps-javascript-api-key"
-GOOGLE_MAPS_API_KEY="your-google-places-api-key"
+JWT_SECRET="playup-dev-secret-change-in-production"
 ```
+
+Google keys are optional and commented out by default. Uncomment them once you have real keys; without them the app uses the searchable park list and Google Maps search links.
 
 ### Google Maps setup
 
@@ -104,8 +108,11 @@ prisma/
 | --- | --- |
 | `npm run dev` | Start the development server |
 | `npm run build` | Generate Prisma client and build for production |
-| `npm run start` | Run the production build |
-| `npm run db:migrate` | Apply database migrations |
+| `npm run start` | Run the production build (`npm run start -- -p 3100` to change port) |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run unit tests with Node's test runner |
+| `npm run db:migrate` | Apply database migrations in development |
+| `npm run db:deploy` | Apply committed migrations |
 | `npm run db:seed` | Load demo users and games |
 
 ## API overview
@@ -121,6 +128,7 @@ prisma/
 | `/api/games/[id]` | GET | Game details |
 | `/api/games/[id]/join` | POST | Join a game |
 | `/api/games/[id]/join` | DELETE | Leave a game |
+| `/api/games/[id]` | DELETE | Cancel a game (host only) |
 | `/api/users/me` | PATCH | Update profile |
 | `/api/parks` | GET | List Pensacola public parks |
 | `/api/parks/[parkId]/listing` | GET | Google Business listing for a park |

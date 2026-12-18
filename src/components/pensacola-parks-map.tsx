@@ -9,6 +9,7 @@ import {
 } from "@vis.gl/react-google-maps";
 import { MapPin, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { getConfiguredMapId, getGoogleMapsClientKey } from "@/lib/google-config";
 import type { PensacolaPark } from "@/lib/parks";
 import { PENSACOLA_CENTER } from "@/lib/parks";
 import { FieldLabel, TextInput } from "@/components/ui";
@@ -64,7 +65,7 @@ function ParksMapCanvas({
         defaultZoom={12}
         gestureHandling="greedy"
         disableDefaultUI
-        mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID ?? "DEMO_MAP_ID"}
+        mapId={getConfiguredMapId() ?? "DEMO_MAP_ID"}
         className="h-full w-full rounded-[inherit]"
         style={{ width: "100%", height: "100%" }}
       >
@@ -100,7 +101,7 @@ export function PensacolaParksMap({
   onSearchChange,
 }: PensacolaParksMapProps) {
   const [query, setQuery] = useState("");
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const apiKey = getGoogleMapsClientKey();
 
   const filteredParks = useMemo(() => {
     const normalized = query.trim().toLowerCase();

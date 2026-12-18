@@ -35,22 +35,27 @@ export function ProfileForm({ initial }: ProfileFormProps) {
     setError("");
     setSuccess("");
 
-    const response = await fetch("/api/users/me", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
+    try {
+      const response = await fetch("/api/users/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
 
-    const data = await response.json();
-    setLoading(false);
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      setLoading(false);
 
-    if (!response.ok) {
-      setError(data.error ?? "Unable to update profile");
-      return;
+      if (!response.ok) {
+        setError(data.error ?? "Unable to update profile");
+        return;
+      }
+
+      setSuccess("Profile updated.");
+      router.refresh();
+    } catch {
+      setError("Unable to update profile. Check your connection and try again.");
+      setLoading(false);
     }
-
-    setSuccess("Profile updated.");
-    router.refresh();
   }
 
   return (
@@ -70,7 +75,7 @@ export function ProfileForm({ initial }: ProfileFormProps) {
           id="location"
           value={form.location}
           onChange={(event) => setForm({ ...form, location: event.target.value })}
-          placeholder="Queens, NY"
+          placeholder="Pensacola, FL"
         />
       </div>
       <div>

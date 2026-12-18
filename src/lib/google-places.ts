@@ -47,8 +47,10 @@ const PLACE_FIELD_MASK = [
   "places.location",
 ].join(",");
 
+import { getGooglePlacesKey } from "./google-config";
+
 function getGoogleApiKey() {
-  return process.env.GOOGLE_MAPS_API_KEY ?? process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  return getGooglePlacesKey();
 }
 
 function buildPhotoUrl(photoName: string, apiKey: string) {

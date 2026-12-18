@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { getDatabaseKind, getEnv } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 
+import {
+  getConfiguredMapId,
+  getGooglePlacesKey,
+  hasGoogleMapsClientKey,
+} from "@/lib/google-config";
+
 export async function GET() {
   const env = getEnv();
 
@@ -11,9 +17,9 @@ export async function GET() {
       status: "ok",
       database: getDatabaseKind(env.databaseUrl),
       maps: {
-        clientKey: Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY),
-        placesKey: Boolean(process.env.GOOGLE_MAPS_API_KEY),
-        mapId: Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID),
+        clientKey: hasGoogleMapsClientKey(),
+        placesKey: Boolean(getGooglePlacesKey()),
+        mapId: Boolean(getConfiguredMapId()),
       },
       auth: {
         jwtConfigured: env.jwtSecret !== "playup-dev-secret-change-in-production",

@@ -56,7 +56,7 @@ export function GameFilters() {
           id="location"
           value={location}
           onChange={(event) => setLocation(event.target.value)}
-          placeholder="Brooklyn"
+          placeholder="Pensacola"
         />
       </div>
       <div className="flex items-end">

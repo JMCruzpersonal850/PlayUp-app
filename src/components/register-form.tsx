@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import {
   ErrorMessage,
@@ -10,8 +9,7 @@ import {
   TextInput,
 } from "@/components/ui";
 
-export function RegisterForm() {
-  const router = useRouter();
+export function RegisterForm({ next = "/dashboard" }: { next?: string }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -52,9 +50,7 @@ export function RegisterForm() {
         return;
       }
 
-      router.push("/dashboard");
-      router.refresh();
-      window.location.assign("/dashboard");
+      window.location.assign(next);
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -106,7 +102,14 @@ export function RegisterForm() {
       </PrimaryButton>
       <p className="text-center text-sm text-slate-400">
         Already have an account?{" "}
-        <Link href="/login" className="text-emerald-400 hover:text-emerald-300">
+        <Link
+          href={
+            next !== "/dashboard"
+              ? `/login?next=${encodeURIComponent(next)}`
+              : "/login"
+          }
+          className="text-emerald-400 hover:text-emerald-300"
+        >
           Sign in
         </Link>
       </p>

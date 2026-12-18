@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { getGames, serializeGame } from "@/lib/games";
-import { gameFiltersSchema } from "@/lib/validations";
+import { getParkById } from "@/lib/parks";
+import { prisma } from "@/lib/prisma";
+import { parsePensacolaDateTime } from "@/lib/time";
+import { createGameSchema, gameFiltersSchema } from "@/lib/validations";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -29,7 +32,6 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { createGameSchema } = await import("@/lib/validations");
     const parsed = createGameSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -39,50 +41,60 @@ export async function POST(request: Request) {
       );
     }
 
-    const dateTime = new Date(parsed.data.dateTime);
-    if (Number.isNaN(dateTime.getTime()) || dateTime <= new Date()) {
+    const park = getParkById(parsed.data.parkId);
+    if (!park) {
+      return NextResponse.json({ error: "Select a Pensacola park" }, { status: 400 });
+    }
+
+    const dateTime = parsePensacolaDateTime(parsed.data.dateTime);
+    if (!dateTime) {
+      return NextResponse.json(
+        { error: "Enter a valid date and time" },
+        { status: 400 },
+      );
+    }
+    if (dateTime <= new Date()) {
       return NextResponse.json(
         { error: "Game must be scheduled in the future" },
         { status: 400 },
       );
     }
 
-    const game = await import("@/lib/prisma").then(({ prisma }) =>
-      prisma.game.create({
-        data: {
-          title: parsed.data.title,
-          description: parsed.data.description,
-          sport: parsed.data.sport,
-          location: parsed.data.location,
-          address: parsed.data.address,
-          parkId: parsed.data.parkId,
-          parkName: parsed.data.parkName,
-          placeId: parsed.data.placeId,
-          latitude: parsed.data.latitude,
-          longitude: parsed.data.longitude,
-          dateTime,
-          maxPlayers: parsed.data.maxPlayers,
-          skillLevel: parsed.data.skillLevel,
-          hostId: session.id,
-          participants: {
-            create: {
-              userId: session.id,
-              status: "JOINED",
-            },
+    const game = await prisma.game.create({
+      data: {
+        title: parsed.data.title,
+        description: parsed.data.description || null,
+        sport: parsed.data.sport,
+        location: "Pensacola, FL",
+        address: parsed.data.address || `${park.name}, Pensacola, FL`,
+        parkId: park.id,
+        parkName: park.name,
+        placeId: parsed.data.placeId || null,
+        latitude: park.latitude,
+        longitude: park.longitude,
+        dateTime,
+        maxPlayers: parsed.data.maxPlayers,
+        skillLevel: parsed.data.skillLevel,
+        hostId: session.id,
+        participants: {
+          create: {
+            userId: session.id,
+            status: "JOINED",
           },
         },
-        include: {
-          host: { select: { id: true, name: true, location: true } },
-          participants: {
-            include: { user: { select: { id: true, name: true } } },
-          },
-          _count: { select: { participants: true } },
+      },
+      include: {
+        host: { select: { id: true, name: true, location: true } },
+        participants: {
+          include: { user: { select: { id: true, name: true } } },
         },
-      }),
-    );
+        _count: { select: { participants: true } },
+      },
+    });
 
     return NextResponse.json({ game: serializeGame(game) }, { status: 201 });
-  } catch {
+  } catch (error) {
+    console.error("Unable to create game:", error);
     return NextResponse.json({ error: "Unable to create game" }, { status: 500 });
   }
 }

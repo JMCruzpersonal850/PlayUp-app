@@ -25,19 +25,24 @@ export function JoinGameButton({
     setLoading(true);
     setError("");
 
-    const response = await fetch(`/api/games/${gameId}/join`, {
-      method: isJoined ? "DELETE" : "POST",
-    });
+    try {
+      const response = await fetch(`/api/games/${gameId}/join`, {
+        method: isJoined ? "DELETE" : "POST",
+      });
 
-    const data = await response.json();
-    setLoading(false);
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      setLoading(false);
 
-    if (!response.ok) {
-      setError(data.error ?? "Unable to update RSVP");
-      return;
+      if (!response.ok) {
+        setError(data.error ?? "Unable to update RSVP");
+        return;
+      }
+
+      router.refresh();
+    } catch {
+      setError("Unable to update RSVP. Check your connection and try again.");
+      setLoading(false);
     }
-
-    router.refresh();
   }
 
   if (isHost) {

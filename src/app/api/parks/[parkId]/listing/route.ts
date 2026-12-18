@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPlaceDetailsById, lookupParkPlaceDetails } from "@/lib/google-places";
+import { getGooglePlacesKey } from "@/lib/google-config";
 import { getParkById } from "@/lib/parks";
 
 type RouteContext = {
@@ -19,9 +20,7 @@ export async function GET(_request: Request, context: RouteContext) {
   return NextResponse.json({
     park,
     listing: details,
-    hasGoogleApiKey: Boolean(
-      process.env.GOOGLE_MAPS_API_KEY ?? process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
-    ),
+    hasGoogleApiKey: Boolean(getGooglePlacesKey()),
   });
 }
 

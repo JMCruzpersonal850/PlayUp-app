@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import {
   ErrorMessage,
@@ -10,8 +9,7 @@ import {
   TextInput,
 } from "@/components/ui";
 
-export function LoginForm() {
-  const router = useRouter();
+export function LoginForm({ next = "/dashboard" }: { next?: string }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -51,9 +49,7 @@ export function LoginForm() {
         return;
       }
 
-      router.push("/dashboard");
-      router.refresh();
-      window.location.assign("/dashboard");
+      window.location.assign(next);
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -95,7 +91,14 @@ export function LoginForm() {
       </PrimaryButton>
       <p className="text-center text-sm text-slate-400">
         New to PlayUp?{" "}
-        <Link href="/register" className="text-emerald-400 hover:text-emerald-300">
+        <Link
+          href={
+            next !== "/dashboard"
+              ? `/register?next=${encodeURIComponent(next)}`
+              : "/register"
+          }
+          className="text-emerald-400 hover:text-emerald-300"
+        >
           Create an account
         </Link>
       </p>

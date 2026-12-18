@@ -10,9 +10,10 @@ export default async function DashboardPage() {
   const user = await requireUser();
   if (!user) redirect("/login?next=/dashboard");
 
+  const now = new Date();
   const [hostedGames, joinedGames] = await Promise.all([
     prisma.game.findMany({
-      where: { hostId: user.id },
+      where: { hostId: user.id, dateTime: { gte: now } },
       include: gameInclude,
       orderBy: { dateTime: "asc" },
     }),
@@ -22,6 +23,7 @@ export default async function DashboardPage() {
           some: { userId: user.id },
         },
         hostId: { not: user.id },
+        dateTime: { gte: now },
       },
       include: gameInclude,
       orderBy: { dateTime: "asc" },

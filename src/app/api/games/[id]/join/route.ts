@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { getGameById, getOpenSpots, serializeGame } from "@/lib/games";
+import { getGameById, serializeGame } from "@/lib/games";
 import { prisma } from "@/lib/prisma";
 
 type RouteContext = {
@@ -24,26 +24,36 @@ export async function POST(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "You are already hosting this game" }, { status: 400 });
   }
 
-  const existing = game.participants.find(
-    (participant) => participant.userId === session.id,
-  );
+  try {
+    const existing = await prisma.gameParticipant.findUnique({
+      where: { gameId_userId: { gameId: id, userId: session.id } },
+    });
 
-  if (existing) {
-    return NextResponse.json({ error: "You already joined this game" }, { status: 400 });
+    if (existing) {
+      return NextResponse.json({ error: "You already joined this game" }, { status: 400 });
+    }
+
+    const joinedCount = await prisma.gameParticipant.count({
+      where: { gameId: id, status: "JOINED" },
+    });
+    if (joinedCount >= game.maxPlayers) {
+      return NextResponse.json({ error: "This game is full" }, { status: 400 });
+    }
+
+    await prisma.gameParticipant.create({
+      data: {
+        gameId: id,
+        userId: session.id,
+        status: "JOINED",
+      },
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2002") {
+      return NextResponse.json({ error: "You already joined this game" }, { status: 400 });
+    }
+    console.error("Unable to join game:", error);
+    return NextResponse.json({ error: "Unable to join game" }, { status: 500 });
   }
-
-  const openSpots = getOpenSpots(game);
-  if (openSpots === 0) {
-    return NextResponse.json({ error: "This game is full" }, { status: 400 });
-  }
-
-  await prisma.gameParticipant.create({
-    data: {
-      gameId: id,
-      userId: session.id,
-      status: "JOINED",
-    },
-  });
 
   const updated = await getGameById(id);
   return NextResponse.json({ game: updated ? serializeGame(updated) : null });

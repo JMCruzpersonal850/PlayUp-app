@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CalendarDays, MapPin, Users } from "lucide-react";
 import { getOpenSpots } from "@/lib/games";
-import { formatGameDate, formatRelativeDate, sportEmoji } from "@/lib/utils";
+import { formatGameDate, formatRelativeDate } from "@/lib/time";
+import { sportEmoji } from "@/lib/utils";
 
 type GameCardProps = {
   game: {
@@ -9,6 +10,7 @@ type GameCardProps = {
     title: string;
     sport: string;
     location: string;
+    parkName?: string | null;
     dateTime: string;
     maxPlayers: number;
     skillLevel: string;
@@ -55,7 +57,7 @@ export function GameCard({ game }: GameCardProps) {
         </p>
         <p className="inline-flex items-center gap-2">
           <MapPin className="h-4 w-4 text-slate-400" />
-          {game.location}
+          {game.parkName ?? game.location}
         </p>
         <p className="inline-flex items-center gap-2">
           <Users className="h-4 w-4 text-slate-400" />
