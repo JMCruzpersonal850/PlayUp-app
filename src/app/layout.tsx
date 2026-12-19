@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+﻿import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Footer, Navbar } from "@/components/navbar";
 import "./globals.css";
@@ -19,11 +19,11 @@ export const metadata: Metadata = {
     template: "%s | PlayUp",
   },
   description:
-    "Find and host local pickup games in Pensacola, FL. Basketball, soccer, tennis, and more.",
+    "Find and host local pickup games in Pensacola, FL. Basketball, football, baseball, volleyball, tennis, and more.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "PlayUp",
   },
   formatDetection: {
@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#10b981",
+  themeColor: "#2563eb",
 };
 
 export default function RootLayout({

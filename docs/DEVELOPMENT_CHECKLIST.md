@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-17
 
-Status legend: **Verified** (implemented and tested) · **Partial** (some pieces work, gaps listed) · **Missing** · **External config** (code depends on a credential or third-party account).
+Status legend: **Verified** (implemented and tested) Â· **Partial** (some pieces work, gaps listed) Â· **Missing** Â· **External config** (code depends on a credential or third-party account).
 
 This checklist is the persistent source of truth for the product build. It is updated with every milestone commit.
 
@@ -43,13 +43,13 @@ This checklist is the persistent source of truth for the product build. It is up
 | Player statistics and history | Missing | Phase 6 |
 | Pro subscription (Stripe), server-side gating, billing management | Missing | Phase 7 |
 | Notifications center, preferences, unread badges | Missing | Phase 8 |
-| Admin dashboard, moderation, reports, suspensions, audit log | Missing | Phase 8 |
+| Admin dashboard, moderation, reports, suspensions, audit log | Partial | Admin UI and guarded APIs are implemented; anonymous overview request verified as 401; signed-in workflows remain unverified |
 | Privacy, terms, help, settings | Missing | Phase 8 |
 | Premium mobile UI (white/blue theme, bottom nav, PWA polish) | Partial | Dark theme shell; PWA manifest/icons exist; Phase 9 |
 | Automated tests | Partial | Unit tests + HTTP smoke suite added in Phase 1; expand per phase |
 | Production deployment + preview URL | External config | Needs database URL (Turso), JWT secret, Google keys, Stripe keys and hosting account access |
 
-## Phase 1 — Audit, fixes and production readiness
+## Phase 1 â€” Audit, fixes and production readiness
 
 - [x] Fix local `npm run start` for standalone output (`scripts/start-standalone.mjs`)
 - [x] Root standalone tracing at the project directory (`next.config.ts`)
@@ -65,7 +65,7 @@ This checklist is the persistent source of truth for the product build. It is up
 - [x] Add unit tests (`npm test`) and run full HTTP smoke test
 - [x] Add `allowScripts` approvals for npm 12 installs
 
-## Phase 2 — Authentication, onboarding and profiles
+## Phase 2 â€” Authentication, onboarding and profiles
 
 - [ ] Add 18+ date of birth, avatar, city, sports, skill levels, distance and notification preferences to the data model
 - [ ] Multi-step onboarding page after registration
@@ -75,7 +75,7 @@ This checklist is the persistent source of truth for the product build. It is up
 - [ ] Password recovery request + reset pages with hashed, expiring tokens (email delivery when configured)
 - [ ] Settings page for account, notification preferences and privacy
 
-## Phase 3 — Discovery, parks and maps
+## Phase 3 â€” Discovery, parks and maps
 
 - [ ] Personalized home feed (`/home`) with sport chips, today, nearby, joined, hosted by friends and activity
 - [ ] Discover filters: sport, distance, date, time, skill level, spots, age range, park, format
@@ -84,7 +84,7 @@ This checklist is the persistent source of truth for the product build. It is up
 - [ ] Park data persisted in the database with admin management and multi-city fields
 - [ ] Sport catalogue persisted in the database with formats and team configuration
 
-## Phase 4 — Hosting, joining, rosters and waiting lists
+## Phase 4 â€” Hosting, joining, rosters and waiting lists
 
 - [ ] Pro-gated, step-by-step host wizard (sport, park, time, settings, review)
 - [ ] Edit game page
@@ -95,7 +95,7 @@ This checklist is the persistent source of truth for the product build. It is up
 - [ ] Host roster tools: remove participant, invite player
 - [ ] Shareable game link; report game
 
-## Phase 5 — Friends, teams, messaging and community
+## Phase 5 â€” Friends, teams, messaging and community
 
 - [ ] Player search and friend requests (send, accept, decline, remove, block)
 - [ ] Teams: create, edit, invite/accept members, roles, roster, team chat, team games and stats
@@ -105,7 +105,7 @@ This checklist is the persistent source of truth for the product build. It is up
 - [ ] Community feed with posts, reactions and comments
 - [ ] Report users/posts/messages
 
-## Phase 6 — Game day, results and statistics
+## Phase 6 â€” Game day, results and statistics
 
 - [ ] Host management screen: roster, check-in, attendance, assign teams, start game
 - [ ] Score entry, completion and publish results (with corrections without duplicate stats)
@@ -113,7 +113,7 @@ This checklist is the persistent source of truth for the product build. It is up
 - [ ] Team stats and game history
 - [ ] Results list and shareable result view
 
-## Phase 7 — Pro subscriptions and billing
+## Phase 7 â€” Pro subscriptions and billing
 
 - [ ] Subscription model and Stripe Customer/Checkout/Portal integration (monthly and annual, price IDs from env)
 - [ ] Signed Stripe webhook updates subscription state
@@ -122,7 +122,7 @@ This checklist is the persistent source of truth for the product build. It is up
 - [ ] Admin ability to grant/revoke Pro for support cases
 - [ ] No live charges without owner-provided Stripe keys
 
-## Phase 8 — Notifications, admin and moderation
+## Phase 8 â€” Notifications, admin and moderation
 
 - [ ] Notification model + center with unread badge, deep links and mark-as-read
 - [ ] Notifications for joins, leaves, invites, friend requests, team invites, waitlist openings, cancellations, results, reminders
@@ -132,7 +132,7 @@ This checklist is the persistent source of truth for the product build. It is up
 - [ ] Privacy, terms, help, settings, legal drafts marked for owner/legal review
 - [ ] Rate limiting and abuse protection on sensitive endpoints
 
-## Phase 9 — Premium UI, mobile/PWA
+## Phase 9 â€” Premium UI, mobile/PWA
 
 - [ ] Light premium theme (white surfaces, vibrant blue primary, green hosting actions)
 - [ ] Mobile bottom navigation: Home, Discover, Host, My Games, Profile; messages/notifications access
@@ -141,7 +141,7 @@ This checklist is the persistent source of truth for the product build. It is up
 - [ ] PWA standalone experience, app icon and manifest review
 - [ ] Accessibility pass (labels, focus states, contrast, keyboard)
 
-## Phase 10 — Testing and production readiness
+## Phase 10 â€” Testing and production readiness
 
 - [ ] Unit tests for new helpers/validators
 - [ ] Integration/API tests for each workflow
@@ -151,23 +151,41 @@ This checklist is the persistent source of truth for the product build. It is up
 
 ## Definition of Done verification
 
+### Current implementation checkpoint (2026-12-18)
+
+- [x] Existing local work inspected; no prior changes were overwritten.
+- [x] 15 unit tests pass; targeted ESLint and TypeScript checks pass.
+- [x] Test billing endpoint now returns 404 for every production build.
+- [x] Joining an in-progress game is rejected; host roster edits are restricted to open/full games.
+- [x] Joined roster members only can read or write game chat; direct messages require accepted friendship and no block.
+- [x] Login and registration have request throttles; concurrent duplicate registrations return a conflict; password reset logs no email address or token.
+- [x] Production health response omits internal exception messages and reports JWT strength; production secret must be at least 32 characters.
+- [x] Local server smoke: `/` and `/parks` return 200; unauthenticated `/api/auth/me` correctly returns 401; health reports SQLite healthy.
+- [x] `/api/parks` now reads persisted park records with fallback, supports city/sport/search filters, and exposes map configuration; live check returned all 94 seeded parks and successfully filtered Tennis.
+- [x] Game attendance can only be managed during in-progress games; roster changes close after start; game completion requires attendance recorded for every rostered player.
+- [x] Game transition API validates legal status before completing/publishing; publishing a private game is rejected while pending invites exist.
+- [x] Full production build, Prisma generation, TypeScript, and page-data generation pass in an isolated copy; the live `.next/standalone` output was left untouched.
+- [x] Isolated API workflow with two player accounts plus a waitlisted player: registration, 18+ onboarding, Pro host game creation, park filtering, discovery, joining, game chat, waitlist placement, automatic promotion, attendance, start, completion, scores, and result publishing.
+- [ ] Mobile and desktop browser E2E, membership checkout/webhook, friends invitations, full account settings, real notification delivery, statistics correctness, and deployment remain unverified.
+- [ ] Stripe test credentials/webhook, deployment credentials, and mobile/desktop browser E2E are still required for launch sign-off.
+
 | Step | Status |
 | --- | --- |
-| 1. Register a new player | Pending Phase 2 verification |
-| 2. Complete sports profile | Pending |
-| 3. Discover real local parks | Pending |
-| 4. Upgrade one account to Pro (Stripe test mode) | Needs Stripe test keys; admin grant fallback |
-| 5. Create a basketball game at a Pensacola park | Pending |
-| 6. Discover that game from another account | Pending |
-| 7. Join the game | Pending |
-| 8. Receive correct notifications | Pending |
-| 9. Communicate through game chat | Pending |
+| 1. Register a new player | API verified in isolated test DB |
+| 2. Complete sports profile | API verified in isolated test DB |
+| 3. Discover real local parks | API verified; seeded directory has 94 parks |
+| 4. Upgrade one account to Pro (Stripe test mode) | Test host used; Stripe test checkout/webhook not verified |
+| 5. Create a basketball game at a Pensacola park | API verified |
+| 6. Discover that game from another account | API verified |
+| 7. Join the game | API verified |
+| 8. Receive correct notifications | Notification endpoint responded; delivery/content not fully verified |
+| 9. Communicate through game chat | API verified |
 | 10. Invite friends | Pending |
-| 11. Fill the roster | Pending |
-| 12. Waiting-list promotion | Pending |
-| 13. Check in players | Pending |
-| 14. Start and complete the game | Pending |
-| 15. Record scores and publish results | Pending |
+| 11. Fill the roster | API verified |
+| 12. Waiting-list promotion | API verified on player leave |
+| 13. Check in players | Attendance API verified |
+| 14. Start and complete the game | API verified |
+| 15. Record scores and publish results | API verified (21-17, Team A) |
 | 16. Updated player stats and game history | Pending |
 | 17. Manage membership and account settings | Pending |
-| 18. Administrator manages the platform | Pending |
+| 18. Administrator manages the platform | Production build includes protected admin routes; workflow unverified |

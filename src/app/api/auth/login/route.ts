@@ -2,8 +2,11 @@ import { NextResponse } from "next/server";
 import { createSession, isSecureRequest, verifyPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validations";
+import { clientKey, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const limit = rateLimit(clientKey(request, "login"), 10, 15 * 60 * 1000);
+  if (!limit.ok) return tooManyRequests(limit.retryAfterSeconds);
   try {
     const body = await request.json();
     const parsed = loginSchema.safeParse(body);
@@ -26,6 +29,17 @@ export async function POST(request: Request) {
     const valid = await verifyPassword(parsed.data.password, user.passwordHash);
     if (!valid) {
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
+    }
+
+    if (user.isSuspended) {
+      return NextResponse.json(
+        {
+          error: user.suspendedReason
+            ? `This account is suspended: ${user.suspendedReason}`
+            : "This account is suspended. Contact support.",
+        },
+        { status: 403 },
+      );
     }
 
     await createSession(

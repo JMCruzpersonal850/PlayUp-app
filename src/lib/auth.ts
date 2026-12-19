@@ -59,10 +59,17 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     const id = payload.sub;
     if (!id || typeof id !== "string") return null;
 
+    // Reject sessions for deleted or suspended accounts on every server request.
+    const account = await prisma.user.findUnique({
+      where: { id },
+      select: { id: true, email: true, name: true, isSuspended: true },
+    });
+    if (!account || account.isSuspended) return null;
+
     return {
-      id,
-      email: String(payload.email ?? ""),
-      name: String(payload.name ?? ""),
+      id: account.id,
+      email: account.email,
+      name: account.name,
     };
   } catch {
     return null;

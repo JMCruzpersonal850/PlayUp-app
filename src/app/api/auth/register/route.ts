@@ -2,8 +2,11 @@ import { NextResponse } from "next/server";
 import { createSession, hashPassword, isSecureRequest } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { registerSchema } from "@/lib/validations";
+import { clientKey, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const limit = rateLimit(clientKey(request, "register"), 5, 60 * 60 * 1000);
+  if (!limit.ok) return tooManyRequests(limit.retryAfterSeconds);
   try {
     const body = await request.json();
     const parsed = registerSchema.safeParse(body);
@@ -15,26 +18,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const existing = await prisma.user.findUnique({
-      where: { email: parsed.data.email.toLowerCase() },
-    });
-
-    if (existing) {
-      return NextResponse.json(
-        { error: "An account with this email already exists" },
-        { status: 409 },
-      );
-    }
-
     const passwordHash = await hashPassword(parsed.data.password);
-    const user = await prisma.user.create({
-      data: {
-        name: parsed.data.name,
-        email: parsed.data.email.toLowerCase(),
-        passwordHash,
-      },
-      select: { id: true, email: true, name: true },
-    });
+    let user;
+    try {
+      user = await prisma.user.create({
+        data: {
+          name: parsed.data.name,
+          email: parsed.data.email.toLowerCase(),
+          passwordHash,
+        },
+        select: { id: true, email: true, name: true },
+      });
+    } catch (error) {
+      if ((error as { code?: string }).code === "P2002") {
+        return NextResponse.json(
+          { error: "An account with this email already exists" },
+          { status: 409 },
+        );
+      }
+      throw error;
+    }
 
     await createSession(user, { secure: isSecureRequest(request) });
 

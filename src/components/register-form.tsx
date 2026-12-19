@@ -9,7 +9,7 @@ import {
   TextInput,
 } from "@/components/ui";
 
-export function RegisterForm({ next = "/dashboard" }: { next?: string }) {
+export function RegisterForm({ next = "/onboarding" }: { next?: string }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -100,15 +100,15 @@ export function RegisterForm({ next = "/dashboard" }: { next?: string }) {
       <PrimaryButton type="submit" disabled={loading} className="w-full">
         {loading ? "Creating account..." : "Create account"}
       </PrimaryButton>
-      <p className="text-center text-sm text-slate-400">
+      <p className="text-center text-sm text-slate-600">
         Already have an account?{" "}
         <Link
           href={
-            next !== "/dashboard"
+            next !== "/onboarding"
               ? `/login?next=${encodeURIComponent(next)}`
               : "/login"
           }
-          className="text-emerald-400 hover:text-emerald-300"
+          className="font-semibold text-blue-600 hover:text-blue-700"
         >
           Sign in
         </Link>

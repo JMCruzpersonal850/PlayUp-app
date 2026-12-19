@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { PrimaryButton } from "@/components/ui";
+import { SecondaryButton } from "@/components/ui";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -13,8 +13,8 @@ export function LogoutButton() {
   }
 
   return (
-    <PrimaryButton onClick={handleLogout} className="bg-white/10 text-white hover:bg-white/15">
+    <SecondaryButton onClick={handleLogout} type="button">
       Log out
-    </PrimaryButton>
+    </SecondaryButton>
   );
 }

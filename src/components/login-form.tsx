@@ -9,7 +9,7 @@ import {
   TextInput,
 } from "@/components/ui";
 
-export function LoginForm({ next = "/dashboard" }: { next?: string }) {
+export function LoginForm({ next = "/home" }: { next?: string }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -89,15 +89,15 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
       <PrimaryButton type="submit" disabled={loading} className="w-full">
         {loading ? "Signing in..." : "Sign in"}
       </PrimaryButton>
-      <p className="text-center text-sm text-slate-400">
+      <p className="text-center text-sm text-slate-600">
         New to PlayUp?{" "}
         <Link
           href={
-            next !== "/dashboard"
+            next !== "/home"
               ? `/register?next=${encodeURIComponent(next)}`
               : "/register"
           }
-          className="text-emerald-400 hover:text-emerald-300"
+          className="font-semibold text-blue-600 hover:text-blue-700"
         >
           Create an account
         </Link>

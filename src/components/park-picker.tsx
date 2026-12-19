@@ -35,21 +35,18 @@ export function ParkPicker({ parks, value, onChange }: ParkPickerProps) {
     setLoading(true);
     setError("");
     setListing(null);
-
     try {
       const response = await fetch(`/api/parks/${park.id}/listing`);
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error ?? "Unable to load park listing");
-      }
-
-      setListing(data.listing);
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        listing?: ParkListing;
+        hasGoogleApiKey?: boolean;
+      };
+      if (!response.ok) throw new Error(data.error ?? "Unable to load park details");
+      setListing(data.listing ?? null);
       setHasGoogleApiKey(Boolean(data.hasGoogleApiKey));
     } catch (loadError) {
-      setError(
-        loadError instanceof Error ? loadError.message : "Unable to load park listing",
-      );
+      setError(loadError instanceof Error ? loadError.message : "Unable to load park details");
     } finally {
       setLoading(false);
     }
@@ -57,12 +54,11 @@ export function ParkPicker({ parks, value, onChange }: ParkPickerProps) {
 
   function handleSelectPark() {
     if (!activePark) return;
-
     onChange({
       parkId: activePark.id,
       parkName: activePark.name,
-      location: "Pensacola, FL",
-      address: listing?.formattedAddress ?? activePark.name,
+      location: `${activePark.city ?? "Pensacola"}, ${activePark.state ?? "FL"}`,
+      address: listing?.formattedAddress ?? `${activePark.name}, ${activePark.city ?? "Pensacola"}, ${activePark.state ?? "FL"}`,
       placeId: listing?.placeId,
       latitude: activePark.latitude,
       longitude: activePark.longitude,
@@ -70,14 +66,14 @@ export function ParkPicker({ parks, value, onChange }: ParkPickerProps) {
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+    <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
       <PensacolaParksMap
         parks={parks}
         selectedParkId={value?.parkId}
         activeParkId={activePark?.id}
         onParkSelect={loadListing}
+        compact
       />
-
       {activePark ? (
         <ParkBusinessPanel
           park={activePark}
@@ -89,9 +85,8 @@ export function ParkPicker({ parks, value, onChange }: ParkPickerProps) {
           onSelect={handleSelectPark}
         />
       ) : (
-        <div className="flex min-h-[320px] items-center justify-center rounded-3xl border border-dashed border-white/15 bg-white/[0.02] px-6 text-center text-sm text-slate-400">
-          Click a park pin to view its Google Business listing and choose a venue for
-          your game.
+        <div className="flex min-h-[260px] items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 text-center text-sm text-slate-500">
+          Pick a park from the map or list to see its details and choose your venue.
         </div>
       )}
     </div>

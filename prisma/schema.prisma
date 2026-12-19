@@ -8,56 +8,407 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  name         String
-  bio          String?
-  location     String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                     String    @id @default(cuid())
+  email                  String    @unique
+  passwordHash           String
+  name                   String
+  bio                    String?
+  location               String?
+  avatarUrl              String?
+  dateOfBirth            DateTime?
+  city                   String?
+  state                  String?
+  latitude               Float?
+  longitude              Float?
+  favoriteSports         String    @default("[]")
+  skillLevels            String    @default("{}")
+  preferredDistanceMiles Int       @default(25)
+  notifyEmail            Boolean   @default(true)
+  notifyPush             Boolean   @default(true)
+  notifyInApp            Boolean   @default(true)
+  profileVisibility      String    @default("PUBLIC")
+  role                   String    @default("USER")
+  onboardingCompleted    Boolean   @default(false)
+  isSuspended            Boolean   @default(false)
+  suspendedReason        String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 
-  hostedGames  Game[]             @relation("HostedGames")
-  participants GameParticipant[]
+  hostedGames           Game[]             @relation("HostedGames")
+  participants          GameParticipant[]
+  sentFriendRequests    Friendship[]       @relation("FriendRequester")
+  receivedFriendRequests Friendship[]      @relation("FriendAddressee")
+  blocksMade            Block[]            @relation("Blocker")
+  blocksReceived        Block[]            @relation("Blocked")
+  captainedTeams        Team[]             @relation("TeamCaptain")
+  teamMemberships       TeamMember[]
+  teamMessages          TeamMessage[]
+  gameMessages          GameMessage[]
+  sentDirectMessages    DirectMessage[]    @relation("DirectSender")
+  receivedDirectMessages DirectMessage[]   @relation("DirectRecipient")
+  notifications         Notification[]
+  subscription          Subscription?
+  communityPosts        CommunityPost[]
+  postReactions         PostReaction[]
+  postComments          PostComment[]
+  reportsSubmitted      Report[]           @relation("ReportReporter")
+  reportsResolved       Report[]           @relation("ReportResolver")
+  auditLogs             AuditLog[]
+  gameInvitesSent       GameInvite[]       @relation("GameInviteSender")
+  gameInvitesReceived   GameInvite[]       @relation("GameInviteInvitee")
+  passwordResetTokens   PasswordResetToken[]
 }
 
 model Game {
-  id          String   @id @default(cuid())
-  title       String
-  description String?
-  sport       String
-  location    String
-  address     String?
-  parkId      String?
-  parkName    String?
-  placeId     String?
-  latitude    Float?
-  longitude   Float?
-  dateTime    DateTime
-  maxPlayers  Int      @default(10)
-  skillLevel  String   @default("All levels")
-  hostId      String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                 String    @id @default(cuid())
+  title              String
+  description        String?
+  sport              String
+  location           String
+  address            String?
+  parkId             String?
+  parkName           String?
+  placeId            String?
+  latitude           Float?
+  longitude          Float?
+  dateTime           DateTime
+  durationMinutes    Int       @default(90)
+  maxPlayers         Int       @default(10)
+  minPlayers         Int       @default(2)
+  skillLevel         String    @default("All levels")
+  format             String    @default("Pickup")
+  ageMin             Int       @default(18)
+  ageMax             Int       @default(99)
+  isPrivate          Boolean   @default(false)
+  recurringRule      String    @default("NONE")
+  recurringUntil     DateTime?
+  equipment          String?
+  rules              String?
+  parkingInfo        String?
+  meetingPoint       String?
+  status             String    @default("OPEN")
+  teamAId            String?
+  teamBId            String?
+  winningSide        String?
+  scoreA             Int?
+  scoreB             Int?
+  resultsPublishedAt DateTime?
+  completedAt        DateTime?
+  cancelledAt        DateTime?
+  hostId             String
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
-  host         User                @relation("HostedGames", fields: [hostId], references: [id], onDelete: Cascade)
+  host         User              @relation("HostedGames", fields: [hostId], references: [id], onDelete: Cascade)
+  teamA        Team?             @relation("GameTeamA", fields: [teamAId], references: [id], onDelete: SetNull)
+  teamB        Team?             @relation("GameTeamB", fields: [teamBId], references: [id], onDelete: SetNull)
   participants GameParticipant[]
+  invites      GameInvite[]
+  messages     GameMessage[]
 
   @@index([sport])
   @@index([dateTime])
   @@index([location])
+  @@index([status])
 }
 
 model GameParticipant {
-  id       String   @id @default(cuid())
-  gameId   String
-  userId   String
-  status   String   @default("JOINED")
-  joinedAt DateTime @default(now())
+  id          String    @id @default(cuid())
+  gameId      String
+  userId      String
+  status      String    @default("JOINED")
+  team        String?
+  checkedInAt DateTime?
+  attendance  String    @default("UNKNOWN")
+  joinedAt    DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt @default(now())
+  chatReadAt  DateTime?
 
   game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([gameId, userId])
   @@index([userId])
+  @@index([gameId, status])
+}
+
+model GameInvite {
+  id          String    @id @default(cuid())
+  gameId      String
+  inviterId   String
+  inviteeId   String
+  status      String    @default("PENDING")
+  createdAt   DateTime  @default(now())
+  respondedAt DateTime?
+
+  game    Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  inviter User @relation("GameInviteSender", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee User @relation("GameInviteInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, inviteeId])
+  @@index([inviteeId, status])
+}
+
+model Friendship {
+  id          String    @id @default(cuid())
+  requesterId String
+  addresseeId String
+  status      String    @default("PENDING")
+  createdAt   DateTime  @default(now())
+  respondedAt DateTime?
+
+  requester User @relation("FriendRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("FriendAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  name        String
+  sport       String
+  description String?
+  logoUrl     String?
+  captainId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  captain      User        @relation("TeamCaptain", fields: [captainId], references: [id], onDelete: Cascade)
+  members      TeamMember[]
+  messages     TeamMessage[]
+  gamesAsTeamA Game[]      @relation("GameTeamA")
+  gamesAsTeamB Game[]      @relation("GameTeamB")
+
+  @@index([sport])
+}
+
+model TeamMember {
+  id       String   @id @default(cuid())
+  teamId   String
+  userId   String
+  role     String   @default("MEMBER")
+  status   String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+  chatReadAt DateTime?
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+}
+
+model TeamMessage {
+  id        String   @id @default(cuid())
+  teamId    String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([teamId, createdAt])
+}
+
+model GameMessage {
+  id        String   @id @default(cuid())
+  gameId    String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([gameId, createdAt])
+}
+
+model DirectMessage {
+  id          String    @id @default(cuid())
+  senderId    String
+  recipientId String
+  body        String
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  sender    User @relation("DirectSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient User @relation("DirectRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([senderId, recipientId, createdAt])
+  @@index([recipientId, readAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+model Subscription {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  stripeCustomerId     String?
+  stripeSubscriptionId String?   @unique
+  priceId              String?
+  interval             String    @default("monthly")
+  status               String    @default("INACTIVE")
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CommunityPost {
+  id        String   @id @default(cuid())
+  userId    String
+  body      String
+  sport     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reactions PostReaction[]
+  comments  PostComment[]
+
+  @@index([createdAt])
+}
+
+model PostReaction {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  emoji     String   @default("👍")
+  createdAt DateTime @default(now())
+
+  post CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+}
+
+model PostComment {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+
+  post CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+}
+
+model Report {
+  id             String    @id @default(cuid())
+  reporterId     String
+  targetType     String
+  targetId       String
+  reason         String
+  details        String?
+  status         String    @default("OPEN")
+  resolutionNote String?
+  resolvedById   String?
+  createdAt      DateTime  @default(now())
+  resolvedAt     DateTime?
+
+  reporter   User  @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  resolvedBy User? @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String?
+  entityId   String?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Park {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  city        String   @default("Pensacola")
+  state       String   @default("FL")
+  country     String   @default("US")
+  latitude    Float
+  longitude   Float
+  address     String?
+  description String?
+  photoUrl    String?
+  parkingInfo String?
+  hours       String?
+  amenities   String   @default("[]")
+  sports      String   @default("[]")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([city, state])
+}
+
+model Sport {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String   @unique
+  icon             String?
+  minTeamSize      Int      @default(1)
+  maxTeamSize      Int      @default(10)
+  defaultMaxPlayers Int     @default(10)
+  defaultFormat    String   @default("Pickup")
+  scoringType      String   @default("points")
+  isActive         Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }

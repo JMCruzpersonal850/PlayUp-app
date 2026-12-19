@@ -41,6 +41,9 @@ export function assertProductionEnv() {
   if (env.isProduction && env.jwtSecret === DEV_JWT_FALLBACK) {
     problems.push("JWT_SECRET must be set to a long random value in production.");
   }
+  if (env.isProduction && env.jwtSecret.length < 32) {
+    problems.push("JWT_SECRET must be at least 32 characters in production.");
+  }
 
   if (env.isProduction && env.databaseUrl.startsWith("file:") && process.env.PLAYUP_ALLOW_SQLITE !== "true") {
     problems.push(

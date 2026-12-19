@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   createGameSchema,
+  gameInviteSchema,
   loginSchema,
   registerSchema,
   updateProfileSchema,
@@ -58,4 +59,10 @@ test("auth and profile schemas enforce basic limits", () => {
     updateProfileSchema.safeParse({ name: "Alex", bio: "x".repeat(501) }).success,
     false,
   );
+});
+
+test("game invite schema rejects malformed and oversized recipient batches", () => {
+  assert.equal(gameInviteSchema.safeParse({ email: "not-an-email" }).success, false);
+  assert.equal(gameInviteSchema.safeParse({ userIds: Array.from({ length: 21 }, (_, i) => `u${i}`) }).success, false);
+  assert.equal(gameInviteSchema.safeParse({ emails: ["person@example.com"] }).success, true);
 });

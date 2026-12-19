@@ -52,3 +52,6 @@ next-env.d.ts
 # local server logs
 .server*.log
 .server.pid
+
+# local preview logs
+/.preview*.log

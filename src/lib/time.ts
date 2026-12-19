@@ -93,6 +93,10 @@ export function formatGameDate(date: string | Date) {
   return `${get("weekday")}, ${get("month")} ${get("day")} at ${get("hour")}:${get("minute")} ${get("dayPeriod")} ${get("timeZoneName")}`;
 }
 
+export function isPastDate(date: Date): boolean {
+  return date.getTime() < Date.now();
+}
+
 export function formatRelativeDate(date: string | Date) {
   const value = typeof date === "string" ? new Date(date) : date;
   const diffMs = value.getTime() - Date.now();

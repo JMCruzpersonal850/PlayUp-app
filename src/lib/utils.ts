@@ -1,4 +1,4 @@
-export function cn(...classes: Array<string | false | null | undefined>) {
+﻿export function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
@@ -24,16 +24,16 @@ export function safeNextPath(
 
 export function sportEmoji(sport: string) {
   const map: Record<string, string> = {
-    Basketball: "🏀",
-    Soccer: "⚽",
-    Tennis: "🎾",
-    Volleyball: "🏐",
-    Pickleball: "🏓",
-    Football: "🏈",
-    Baseball: "⚾",
-    Running: "🏃",
-    "Ultimate Frisbee": "🥏",
-    Other: "🎯",
+    Basketball: "\u{1F3C0}",
+    Soccer: "\u26BD",
+    Tennis: "\u{1F3BE}",
+    Volleyball: "\u{1F3D0}",
+    Pickleball: "\u{1F3D3}",
+    Football: "\u{1F3C8}",
+    Baseball: "\u26BE",
+    Running: "\u{1F3C3}",
+    "Ultimate Frisbee": "\u{1F94F}",
+    Other: "\u{1F3C5}",
   };
-  return map[sport] ?? "🎯";
+  return map[sport] ?? "\u{1F3AF}";
 }

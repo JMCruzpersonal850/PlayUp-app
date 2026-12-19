@@ -71,10 +71,18 @@ DATABASE_URL="libsql://playup-prod-yourorg.turso.io"
 TURSO_AUTH_TOKEN="your-token"
 ```
 
+For hosted Turso (libsql:// or https://), the Prisma CLI cannot use that scheme directly, so `npm run db:deploy` uses `scripts/apply-migrations.mjs` to apply the same migration files through the libSQL client and record them in `_prisma_migrations`. Vercel's build runs this automatically.
+
 Push schema to Turso:
 
 ```bash
-npx prisma migrate deploy
+npm run db:deploy
+```
+
+Seed the Turso database (destructive: resets app data, keep `NODE_ENV` unset or explicitly set `PLAYUP_ALLOW_PRODUCTION_SEED=true`):
+
+```bash
+npm run db:seed
 ```
 
 ### Option B: Railway with persistent volume
